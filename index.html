@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دوري | Dawri - نظام إدارة الانتظار</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge">د</div>
+        <div>
+          <h1>دوري <span>Dawri</span></h1>
+          <p>نظام إدارة قوائم الانتظار للعيادات والمحلات</p>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="تبديل الواجهة">
+        <button id="tabPatient" class="tab-btn active" type="button">واجهة المريض</button>
+        <button id="tabReception" class="tab-btn" type="button">لوحة الاستقبال</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- تنبيه الحالة الطارئة -->
+    <div id="urgentBanner" class="alert-banner hidden" role="status">
+      تم إدخال حالة طارئة في بداية الدور — تم تحديث أوقات الانتظار المتوقعة تلقائياً.
+    </div>
+
+    <!-- ==================== واجهة المريض ==================== -->
+    <section id="patientView" class="view active">
+      <div class="hero-card">
+        <div>
+          <span class="label">الدور الحالي الآن</span>
+          <div id="currentTurnDisplay" class="big-number">—</div>
+          <p id="currentTurnName" class="muted">لا يوجد دور قيد الخدمة حالياً</p>
+        </div>
+        <div class="hero-stats">
+          <div class="mini-stat">
+            <span>المنتظرون حالياً</span>
+            <strong id="patientTotalWaiting">0</strong>
+          </div>
+          <div class="mini-stat">
+            <span>متوسط مدة الدور</span>
+            <strong><span id="patientAvgDisplay">10</span> د</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- حجز دور جديد -->
+        <div class="card">
+          <h2>احجز دورك الآن</h2>
+          <p class="card-desc">أدخل اسمك للحصول على رقم انتظار ومتابعة دورك مباشرة.</p>
+          <form id="bookingForm" class="stack-form">
+            <label for="patientNameInput">الاسم الكامل</label>
+            <input
+              id="patientNameInput"
+              type="text"
+              placeholder="مثال: سارة أحمد"
+              maxlength="40"
+              required
+            />
+            <button type="submit" class="btn btn-primary">احصل على رقم دور</button>
+          </form>
+        </div>
+
+        <!-- تتبع تذكرة -->
+        <div class="card">
+          <h2>تتبع تذكرتك</h2>
+          <p class="card-desc">ابحث برقم تذكرتك لمعرفة عدد المنتظرين قبلك والوقت المتوقع.</p>
+          <div class="lookup-row">
+            <input
+              id="ticketLookupInput"
+              type="text"
+              placeholder="مثال: 1 أو U1"
+              aria-label="رقم التذكرة"
+            />
+            <button id="lookupBtn" type="button" class="btn btn-secondary">بحث</button>
+          </div>
+
+          <div id="trackedTicketCard" class="ticket-box hidden">
+            <div class="ticket-head">
+              <div>
+                <span class="label">تذكرتك</span>
+                <strong id="trackedNumber" class="ticket-num">—</strong>
+              </div>
+              <span id="trackedStatus" class="badge">في الانتظار</span>
+            </div>
+            <p class="ticket-owner">الاسم: <strong id="trackedName">—</strong></p>
+            <div class="ticket-metrics">
+              <div>
+                <span>المنتظرون قبلك</span>
+                <strong id="trackedAhead">0</strong>
+              </div>
+              <div>
+                <span>الوقت المتوقع</span>
+                <strong id="trackedEta">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- قائمة الانتظار المختصرة للمرضى -->
+      <div class="card">
+        <div class="card-header">
+          <h2>قائمة الانتظار الحالية</h2>
+          <span class="muted">تتحدث تلقائياً عند أي تغيير</span>
+        </div>
+        <ul id="patientWaitingList" class="queue-list compact"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== لوحة الاستقبال ==================== -->
+    <section id="receptionView" class="view">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>الدور الحالي</span>
+          <strong id="statServing">—</strong>
+        </div>
+        <div class="stat-card">
+          <span>في الانتظار</span>
+          <strong id="statWaiting">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>حالات طارئة منتظرة</span>
+          <strong id="statUrgent" class="text-danger">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>تمت خدمتهم</span>
+          <strong id="statCompleted" class="text-success">0</strong>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- أزرار التحكم الأساسية -->
+        <div class="card">
+          <h2>التحكم في الدور</h2>
+          <div id="receptionCurrentBox" class="current-box">
+            <span class="label">يُخدم الآن</span>
+            <strong id="receptionCurrentText">لا يوجد أحد حالياً</strong>
+          </div>
+          <div class="actions-row">
+            <button id="callNextBtn" type="button" class="btn btn-primary btn-lg">
+              استدعاء الدور التالي
+            </button>
+            <button id="soundToggleBtn" type="button" class="btn btn-secondary">
+              الصوت: مفعّل
+            </button>
+          </div>
+          <div class="settings-row">
+            <label for="avgMinutesInput">متوسط وقت الدور (بالدقائق):</label>
+            <input id="avgMinutesInput" type="number" min="1" max="120" value="10" />
+          </div>
+        </div>
+
+        <!-- إضافة حالة طارئة -->
+        <div class="card">
+          <h2>إضافة حالة طارئة</h2>
+          <p class="card-desc">تُضاف الحالة الطارئة في بداية قائمة الانتظار مباشرة.</p>
+          <form id="urgentForm" class="stack-form">
+            <label for="urgentNameInput">اسم الحالة الطارئة</label>
+            <input
+              id="urgentNameInput"
+              type="text"
+              placeholder="مثال: حالة طارئة - محمد علي"
+              maxlength="40"
+              required
+            />
+            <button type="submit" class="btn btn-danger">إضافة في بداية الدور</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- إدارة القائمة -->
+      <div class="card">
+        <div class="card-header">
+          <h2>إدارة قائمة الانتظار</h2>
+          <button id="resetQueueBtn" type="button" class="btn btn-ghost">إعادة ضبط القائمة</button>
+        </div>
+        <ul id="receptionQueueList" class="queue-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>نسخة تجريبية تعمل محلياً على متصفح واحد باستخدام <code>localStorage</code>.</p>
+  </footer>
+
+  <!-- إشعار سريع (Toast) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
